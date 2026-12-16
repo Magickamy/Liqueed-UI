@@ -25,7 +25,7 @@ jobs:
         with:
           repository: Magickamy/DarkNamaR
           ref: master
-          path: /tmp/darknama
+          path: source/darknama
           fetch-depth: 1
 
       - name: Checkout Liqueed library source
@@ -33,15 +33,15 @@ jobs:
         with:
           repository: Magickamy/Liqueed
           ref: main
-          path: /tmp/liqueed
+          path: source/liqueed
           fetch-depth: 1
 
       - name: Import complete application and glass library
         shell: bash
         run: |
-          rsync -a --exclude='.git' --exclude='.github' --exclude='README.md' --exclude='LICENSE' /tmp/darknama/ ./
+          rsync -a --exclude='.git' --exclude='.github' --exclude='README.md' --exclude='LICENSE' source/darknama/ ./
           rm -rf liquidglass
-          cp -a /tmp/liqueed/liquidglass ./liquidglass
+          cp -a source/liqueed/liquidglass ./liquidglass
 
       - name: Wire the library into the Android app
         shell: bash
