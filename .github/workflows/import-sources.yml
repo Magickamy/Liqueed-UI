@@ -1,4 +1,4 @@
-name: Import DarkNamaR and Liqueed sources
+name: Import DarkNamaR and Liqueed sources (SHA-256 aware)
 
 on:
   push:
