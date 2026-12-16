@@ -1,0 +1,66 @@
+name: Import DarkNamaR and Liqueed sources
+
+on:
+  push:
+    branches:
+      - integration/darknama-with-liqueed
+    paths:
+      - .github/workflows/import-sources.yml
+
+permissions:
+  contents: write
+
+jobs:
+  import-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout integration branch
+        uses: actions/checkout@v4
+        with:
+          ref: integration/darknama-with-liqueed
+          fetch-depth: 0
+
+      - name: Checkout DarkNamaR source
+        uses: actions/checkout@v4
+        with:
+          repository: Magickamy/DarkNamaR
+          ref: master
+          path: /tmp/darknama
+          fetch-depth: 1
+
+      - name: Checkout Liqueed library source
+        uses: actions/checkout@v4
+        with:
+          repository: Magickamy/Liqueed
+          ref: main
+          path: /tmp/liqueed
+          fetch-depth: 1
+
+      - name: Import complete application and glass library
+        shell: bash
+        run: |
+          rsync -a --exclude='.git' --exclude='.github' --exclude='README.md' --exclude='LICENSE' /tmp/darknama/ ./
+          rm -rf liquidglass
+          cp -a /tmp/liqueed/liquidglass ./liquidglass
+
+      - name: Wire the library into the Android app
+        shell: bash
+        run: |
+          grep -q 'include(":liquidglass")' settings.gradle.kts || echo 'include(":liquidglass")' >> settings.gradle.kts
+          grep -q 'implementation(project(":liquidglass"))' app/build.gradle.kts || sed -i '/dependencies {/a\    implementation(project(":liquidglass"))' app/build.gradle.kts
+          sed -i 's/minSdk = 26/minSdk = 24/' liquidglass/build.gradle.kts
+          sed -i 's/compileSdk = 35/compileSdk = 36/' liquidglass/build.gradle.kts
+          sed -i 's/JavaVersion.VERSION_17/JavaVersion.VERSION_11/g' liquidglass/build.gradle.kts
+          sed -i 's/rootProject.name = "DarkNama"/rootProject.name = "Liqueed-UI"/' settings.gradle.kts
+
+      - name: Build and run unit tests
+        run: ./gradlew --no-daemon assembleDebug testDebugUnitTest
+
+      - name: Commit imported sources
+        if: success()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Import complete DarkNamaR app and integrate Liqueed library" || exit 0
+          git push origin integration/darknama-with-liqueed
