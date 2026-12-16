@@ -1,4 +1,4 @@
-name: Import DarkNamaR and Liqueed sources (SHA-256 aware)
+name: Import DarkNamaR and Liqueed sources (SHA-256 aware, all repos)
 
 on:
   push:
@@ -30,10 +30,6 @@ jobs:
           ref: master
           path: source/darknama
           fetch-depth: 1
-        env:
-          GIT_CONFIG_COUNT: 1
-          GIT_CONFIG_KEY_0: init.defaultObjectFormat
-          GIT_CONFIG_VALUE_0: sha1
 
       - name: Checkout Liqueed library source
         uses: actions/checkout@v4
@@ -42,10 +38,6 @@ jobs:
           ref: main
           path: source/liqueed
           fetch-depth: 1
-        env:
-          GIT_CONFIG_COUNT: 1
-          GIT_CONFIG_KEY_0: init.defaultObjectFormat
-          GIT_CONFIG_VALUE_0: sha1
 
       - name: Import complete application and glass library
         shell: bash
